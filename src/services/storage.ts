@@ -1,17 +1,20 @@
+import type { Transaction } from '../types'
+import type { ThemeName } from '../types'
+
 const TRANSACTIONS_KEY = 'finances:transactions'
 const THEME_KEY = 'finances:theme'
 
 const storage = {
-  loadTransactions() {
+  loadTransactions(): Transaction[] {
     try {
       const raw = localStorage.getItem(TRANSACTIONS_KEY)
-      return raw ? JSON.parse(raw) : []
+      return raw ? (JSON.parse(raw) as Transaction[]) : []
     } catch {
       return []
     }
   },
 
-  saveTransactions(data) {
+  saveTransactions(data: Transaction[]): void {
     try {
       localStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(data))
     } catch {
@@ -19,15 +22,15 @@ const storage = {
     }
   },
 
-  loadTheme() {
+  loadTheme(): ThemeName {
     try {
-      return localStorage.getItem(THEME_KEY) || 'dark'
+      return (localStorage.getItem(THEME_KEY) as ThemeName) || 'dark'
     } catch {
       return 'dark'
     }
   },
 
-  saveTheme(theme) {
+  saveTheme(theme: ThemeName): void {
     try {
       localStorage.setItem(THEME_KEY, theme)
     } catch {

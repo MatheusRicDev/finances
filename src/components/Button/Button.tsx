@@ -1,6 +1,15 @@
 import styled, { css } from 'styled-components'
+import type { ButtonHTMLAttributes } from 'react'
 
-const variants = {
+type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
+type ButtonSize = 'sm' | 'md' | 'lg'
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  $variant?: ButtonVariant
+  $size?: ButtonSize
+}
+
+const variants: Record<ButtonVariant, ReturnType<typeof css>> = {
   primary: css`
     background: ${({ theme }) => theme.gradient};
     color: #fff;
@@ -24,7 +33,7 @@ const variants = {
   `,
 }
 
-const sizes = {
+const sizes: Record<ButtonSize, ReturnType<typeof css>> = {
   sm: css`
     padding: 6px 12px;
     font-size: 13px;
@@ -39,7 +48,7 @@ const sizes = {
   `,
 }
 
-const Button = styled.button`
+const Button = styled.button<ButtonProps>`
   display: inline-flex;
   align-items: center;
   justify-content: center;

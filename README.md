@@ -1,6 +1,6 @@
 # FinanControl
 
-Aplicativo de gestão financeira pessoal desenvolvido em React.
+Aplicativo de gestão financeira pessoal desenvolvido em React + TypeScript.
 
 ## Funcionalidades
 
@@ -14,6 +14,7 @@ Aplicativo de gestão financeira pessoal desenvolvido em React.
 ## Tecnologias
 
 - React 18
+- TypeScript
 - Styled-components
 - React Router 6
 - Recharts

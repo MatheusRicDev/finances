@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import type { ChangeEvent } from 'react'
 import styled from 'styled-components'
 import { useFinance } from '../../context/FinanceContext'
 import { getCategory } from '../../utils/categories'
@@ -6,13 +7,13 @@ import { formatCurrency, formatDate } from '../../utils/format'
 import Button from '../Button/Button'
 import Modal from '../Modal/Modal'
 import TransactionForm from './TransactionForm'
+import type { Transaction, TransactionType } from '../../types'
 import {
   FaPlus,
   FaEdit,
   FaTrash,
   FaSearch,
   FaFilter,
-  FaChevronDown,
 } from 'react-icons/fa'
 
 const Wrapper = styled.div`
@@ -123,7 +124,7 @@ const ItemLeft = styled.div`
   min-width: 0;
 `
 
-const IconBox = styled.div`
+const IconBox = styled.div<{ $color: string }>`
   width: 42px;
   height: 42px;
   border-radius: 10px;
@@ -163,7 +164,7 @@ const ItemRight = styled.div`
   flex-shrink: 0;
 `
 
-const Amount = styled.span`
+const Amount = styled.span<{ $type: TransactionType }>`
   font-weight: 700;
   font-size: 15px;
   color: ${({ $type, theme }) =>
@@ -171,7 +172,7 @@ const Amount = styled.span`
   white-space: nowrap;
 `
 
-const ActionBtn = styled.button`
+const ActionBtn = styled.button<{ $danger?: boolean }>`
   width: 34px;
   height: 34px;
   border-radius: 8px;
@@ -185,8 +186,7 @@ const ActionBtn = styled.button`
 
   &:hover {
     background: ${({ theme }) => theme.hover};
-    color: ${({ $danger, theme }) =>
-      $danger ? theme.danger : theme.text};
+    color: ${({ $danger, theme }) => ($danger ? theme.danger : theme.text)};
   }
 `
 
@@ -236,10 +236,10 @@ const ITEMS_PER_PAGE = 10
 export default function TransactionList() {
   const { transactions, deleteTransaction, categories } = useFinance()
   const [search, setSearch] = useState('')
-  const [typeFilter, setTypeFilter] = useState('all')
+  const [typeFilter, setTypeFilter] = useState<'all' | TransactionType>('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [modalOpen, setModalOpen] = useState(false)
-  const [editing, setEditing] = useState(null)
+  const [editing, setEditing] = useState<Transaction | null>(null)
   const [page, setPage] = useState(1)
 
   const filtered = useMemo(() => {
@@ -262,11 +262,16 @@ export default function TransactionList() {
       result = result.filter((t) => t.category === categoryFilter)
     }
 
-    return result.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+    return result.sort(
+      (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)
+    )
   }, [transactions, search, typeFilter, categoryFilter])
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
-  const paginated = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE)
+  const paginated = filtered.slice(
+    (page - 1) * ITEMS_PER_PAGE,
+    page * ITEMS_PER_PAGE
+  )
 
   const filteredTotals = useMemo(() => {
     return filtered.reduce(
@@ -284,12 +289,12 @@ export default function TransactionList() {
     setModalOpen(true)
   }
 
-  const openEdit = (tx) => {
+  const openEdit = (tx: Transaction) => {
     setEditing(tx)
     setModalOpen(true)
   }
 
-  const handleDelete = (id) => {
+  const handleDelete = (id: string) => {
     if (window.confirm('Tem certeza que deseja excluir esta transação?')) {
       deleteTransaction(id)
     }
@@ -308,7 +313,7 @@ export default function TransactionList() {
           <input
             placeholder="Pesquisar transações..."
             value={search}
-            onChange={(e) => {
+            onChange={(e: ChangeEvent<HTMLInputElement>) => {
               setSearch(e.target.value)
               setPage(1)
             }}
@@ -316,8 +321,8 @@ export default function TransactionList() {
         </SearchInput>
         <FilterSelect
           value={typeFilter}
-          onChange={(e) => {
-            setTypeFilter(e.target.value)
+          onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+            setTypeFilter(e.target.value as 'all' | TransactionType)
             setPage(1)
           }}
         >
@@ -327,7 +332,7 @@ export default function TransactionList() {
         </FilterSelect>
         <FilterSelect
           value={categoryFilter}
-          onChange={(e) => {
+          onChange={(e: ChangeEvent<HTMLSelectElement>) => {
             setCategoryFilter(e.target.value)
             setPage(1)
           }}
@@ -417,7 +422,10 @@ export default function TransactionList() {
             Página {page} de {totalPages}
           </span>
           <div style={{ display: 'flex', gap: 8 }}>
-            <PageBtn disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+            <PageBtn
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+            >
               Anterior
             </PageBtn>
             <PageBtn

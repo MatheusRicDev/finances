@@ -1,6 +1,13 @@
 import { useEffect } from 'react'
+import type { ReactNode } from 'react'
 import styled from 'styled-components'
 import { FaTimes } from 'react-icons/fa'
+
+interface ModalProps {
+  title: string
+  onClose: () => void
+  children: ReactNode
+}
 
 const Overlay = styled.div`
   position: fixed;
@@ -69,9 +76,9 @@ const Body = styled.div`
   padding: 20px 24px 24px;
 `
 
-export default function Modal({ title, onClose, children }) {
+export default function Modal({ title, onClose, children }: ModalProps) {
   useEffect(() => {
-    const handleKey = (e) => {
+    const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', handleKey)

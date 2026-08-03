@@ -1,6 +1,13 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import styled from 'styled-components'
+import type { IconType } from 'react-icons'
 import { FaTachometerAlt, FaExchangeAlt, FaCog, FaWallet } from 'react-icons/fa'
+
+interface Route {
+  path: string
+  label: string
+  icon: IconType
+}
 
 const Aside = styled.aside`
   width: 240px;
@@ -72,7 +79,7 @@ const Nav = styled.nav`
   }
 `
 
-const NavItem = styled.button`
+const NavItem = styled.button<{ $active: boolean }>`
   display: flex;
   align-items: center;
   gap: 12px;
@@ -121,7 +128,7 @@ const Footer = styled.div`
   }
 `
 
-const routes = [
+const routes: Route[] = [
   { path: '/', label: 'Dashboard', icon: FaTachometerAlt },
   { path: '/transactions', label: 'Transações', icon: FaExchangeAlt },
   { path: '/settings', label: 'Configurações', icon: FaCog },

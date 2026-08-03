@@ -1,11 +1,21 @@
 import { useMemo } from 'react'
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, PieChart, Pie, Cell,
-  LineChart, Line, ResponsiveContainer, Legend, CartesianGrid,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell,
+  LineChart,
+  Line,
+  ResponsiveContainer,
+  Legend,
+  CartesianGrid,
 } from 'recharts'
 import styled from 'styled-components'
 import { useFinance } from '../../context/FinanceContext'
-import { getCategory } from '../../utils/categories'
 import { formatCurrency, formatMonth } from '../../utils/format'
 import Card from '../Card/Card'
 
@@ -35,8 +45,14 @@ const ChartWrapper = styled.div`
 `
 
 const CATEGORY_COLORS = [
-  '#7c3aed', '#06b6d4', '#f59e0b', '#10b981',
-  '#fb7185', '#a78bfa', '#f472b6', '#34d399',
+  '#7c3aed',
+  '#06b6d4',
+  '#f59e0b',
+  '#10b981',
+  '#fb7185',
+  '#a78bfa',
+  '#f472b6',
+  '#34d399',
   '#94a3b8',
 ]
 
@@ -45,10 +61,23 @@ const CustomTooltip = styled.div`
   border: 1px solid ${({ theme }) => theme.border};
   border-radius: 8px;
   padding: 12px 16px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 `
 
-function ChartTooltip({ active, payload, label, formatter }) {
+interface TooltipEntry {
+  name?: string | number
+  value?: number | string
+  color?: string
+}
+
+interface ChartTooltipProps {
+  active?: boolean
+  payload?: TooltipEntry[]
+  label?: string | number
+  formatter?: (value: number) => string
+}
+
+function ChartTooltip({ active, payload, label, formatter }: ChartTooltipProps) {
   if (!active || !payload?.length) return null
   return (
     <CustomTooltip>
@@ -66,17 +95,37 @@ function ChartTooltip({ active, payload, label, formatter }) {
           }}
         >
           <span>{entry.name}:</span>
-          <strong>{formatter ? formatter(entry.value) : entry.value}</strong>
+          <strong>
+            {formatter ? formatter(Number(entry.value)) : entry.value}
+          </strong>
         </div>
       ))}
     </CustomTooltip>
   )
 }
 
-export default function Charts() {
-  const { transactions, totals, monthlyData, categoryTotals } = useFinance()
+interface CompareEntry {
+  name: string
+  value: number
+  color: string
+}
 
-  const compareData = useMemo(
+interface PieEntry {
+  name: string
+  value: number
+}
+
+interface LineEntry {
+  month: string
+  Entradas: number
+  Saídas: number
+  Saldo: number
+}
+
+export default function Charts() {
+  const { totals, monthlyData, categoryTotals } = useFinance()
+
+  const compareData = useMemo<CompareEntry[]>(
     () => [
       { name: 'Entradas', value: totals.income, color: '#10b981' },
       { name: 'Saídas', value: totals.expense, color: '#ef4444' },
@@ -84,13 +133,13 @@ export default function Charts() {
     [totals]
   )
 
-  const pieData = useMemo(() => {
+  const pieData = useMemo<PieEntry[]>(() => {
     return Object.entries(categoryTotals)
       .map(([name, value]) => ({ name, value }))
       .sort((a, b) => b.value - a.value)
   }, [categoryTotals])
 
-  const lineData = useMemo(() => {
+  const lineData = useMemo<LineEntry[]>(() => {
     return monthlyData.map((m) => ({
       month: formatMonth(m.month + '-01'),
       Entradas: m.income,
@@ -124,7 +173,7 @@ export default function Charts() {
               <YAxis
                 stroke="var(--muted)"
                 tick={{ fontSize: 12 }}
-                tickFormatter={(v) => formatCurrency(v)}
+                tickFormatter={(v) => formatCurrency(Number(v))}
               />
               <Tooltip content={<ChartTooltip formatter={formatCurrency} />} />
               <Bar dataKey="value" radius={[6, 6, 0, 0]}>
@@ -155,9 +204,7 @@ export default function Charts() {
                 {pieData.map((_, idx) => (
                   <Cell
                     key={idx}
-                    fill={
-                      CATEGORY_COLORS[idx % CATEGORY_COLORS.length]
-                    }
+                    fill={CATEGORY_COLORS[idx % CATEGORY_COLORS.length]}
                   />
                 ))}
               </Pie>
@@ -228,7 +275,7 @@ export default function Charts() {
                   <YAxis
                     stroke="var(--muted)"
                     tick={{ fontSize: 12 }}
-                    tickFormatter={(v) => formatCurrency(v)}
+                    tickFormatter={(v) => formatCurrency(Number(v))}
                   />
                   <Tooltip
                     content={<ChartTooltip formatter={formatCurrency} />}
@@ -285,7 +332,7 @@ const MetricLabel = styled.span`
   color: ${({ theme }) => theme.muted};
 `
 
-const MetricValue = styled.span`
+const MetricValue = styled.span<{ $positive: boolean }>`
   font-size: 18px;
   font-weight: 700;
   color: ${({ $positive, theme }) =>

@@ -1,4 +1,6 @@
-export default {
+import type { ThemeColors } from '../../types'
+
+const dark: ThemeColors = {
   body: '#0a0f1e',
   card: '#131a2b',
   text: '#e2e8f0',
@@ -16,3 +18,5 @@ export default {
   headerBg: 'rgba(15,23,41,0.8)',
   inputBg: '#1a2237',
 }
+
+export default dark

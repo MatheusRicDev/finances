@@ -1,9 +1,24 @@
 import { useState, useEffect } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
 import styled from 'styled-components'
 import { Input, Select, Label } from '../Input/Input'
 import Button from '../Button/Button'
 import { useFinance } from '../../context/FinanceContext'
 import { categoriesList } from '../../utils/categories'
+import type { Transaction, TransactionInput, TransactionType } from '../../types'
+
+interface TransactionFormProps {
+  edit: Transaction | null
+  onSubmit?: () => void
+}
+
+interface FormState {
+  type: TransactionType
+  description: string
+  amount: string
+  date: string
+  category: string
+}
 
 const Form = styled.form`
   display: flex;
@@ -29,7 +44,7 @@ const ToggleGroup = styled.div`
   border: 1px solid ${({ theme }) => theme.border};
 `
 
-const Toggle = styled.button`
+const Toggle = styled.button<{ $active: boolean }>`
   flex: 1;
   padding: 10px 20px;
   border-radius: 6px;
@@ -53,7 +68,7 @@ const ButtonRow = styled.div`
   }
 `
 
-const initialForm = () => ({
+const initialForm = (): FormState => ({
   type: 'expense',
   description: '',
   amount: '',
@@ -61,24 +76,29 @@ const initialForm = () => ({
   category: categoriesList[0],
 })
 
-export default function TransactionForm({ edit, onSubmit }) {
+export default function TransactionForm({
+  edit,
+  onSubmit,
+}: TransactionFormProps) {
   const { addTransaction, updateTransaction } = useFinance()
-  const [form, setForm] = useState(initialForm)
-  const [errors, setErrors] = useState({})
+  const [form, setForm] = useState<FormState>(initialForm)
+  const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
     if (edit) {
       setForm({
         type: edit.type,
         description: edit.description,
-        amount: edit.amount,
+        amount: String(edit.amount),
         date: edit.date,
         category: edit.category,
       })
     }
   }, [edit])
 
-  const handleChange = (e) => {
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
     if (errors[name]) {
@@ -86,8 +106,8 @@ export default function TransactionForm({ edit, onSubmit }) {
     }
   }
 
-  const validate = () => {
-    const newErrors = {}
+  const validate = (): boolean => {
+    const newErrors: Record<string, string> = {}
     if (!form.description.trim()) {
       newErrors.description = 'Descrição é obrigatória'
     }
@@ -101,11 +121,11 @@ export default function TransactionForm({ edit, onSubmit }) {
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!validate()) return
 
-    const data = {
+    const data: TransactionInput = {
       type: form.type,
       description: form.description.trim(),
       amount: Number(form.amount),
@@ -154,9 +174,7 @@ export default function TransactionForm({ edit, onSubmit }) {
           onChange={handleChange}
           placeholder="Ex: Salário, Mercado, Aluguel..."
         />
-        {errors.description && (
-          <ErrorText>{errors.description}</ErrorText>
-        )}
+        {errors.description && <ErrorText>{errors.description}</ErrorText>}
       </div>
 
       <Row>
@@ -175,11 +193,7 @@ export default function TransactionForm({ edit, onSubmit }) {
         </div>
         <div style={{ flex: 1 }}>
           <Label>Categoria</Label>
-          <Select
-            name="category"
-            value={form.category}
-            onChange={handleChange}
-          >
+          <Select name="category" value={form.category} onChange={handleChange}>
             {categoriesList.map((c) => (
               <option key={c} value={c}>
                 {c}

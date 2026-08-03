@@ -1,35 +1,42 @@
 import { createContext, useContext, useReducer, useEffect, useMemo } from 'react'
+import type { ReactNode } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import storage from '../services/storage'
 import { categoriesList } from '../utils/categories'
+import type {
+  FinanceContextValue,
+  MonthlyTotals,
+  Totals,
+  Transaction,
+  TransactionInput,
+} from '../types'
 
-const FinanceContext = createContext()
+const FinanceContext = createContext<FinanceContextValue | undefined>(undefined)
 
-const ACTIONS = {
-  ADD: 'ADD',
-  UPDATE: 'UPDATE',
-  DELETE: 'DELETE',
-  LOAD: 'LOAD',
-}
+type Action =
+  | { type: 'ADD'; payload: TransactionInput }
+  | { type: 'UPDATE'; payload: { id: string; data: TransactionInput } }
+  | { type: 'DELETE'; payload: string }
+  | { type: 'LOAD'; payload: Transaction[] }
 
-function financeReducer(state, action) {
+function financeReducer(state: Transaction[], action: Action): Transaction[] {
   switch (action.type) {
-    case ACTIONS.ADD:
+    case 'ADD':
       return [{ id: uuidv4(), ...action.payload }, ...state]
-    case ACTIONS.UPDATE:
+    case 'UPDATE':
       return state.map((t) =>
         t.id === action.payload.id ? { ...t, ...action.payload.data } : t
       )
-    case ACTIONS.DELETE:
+    case 'DELETE':
       return state.filter((t) => t.id !== action.payload)
-    case ACTIONS.LOAD:
+    case 'LOAD':
       return action.payload
     default:
       return state
   }
 }
 
-export function FinanceProvider({ children }) {
+export function FinanceProvider({ children }: { children: ReactNode }) {
   const [transactions, dispatch] = useReducer(
     financeReducer,
     [],
@@ -40,19 +47,19 @@ export function FinanceProvider({ children }) {
     storage.saveTransactions(transactions)
   }, [transactions])
 
-  const addTransaction = (data) => {
-    dispatch({ type: ACTIONS.ADD, payload: data })
+  const addTransaction = (data: TransactionInput): void => {
+    dispatch({ type: 'ADD', payload: data })
   }
 
-  const updateTransaction = (id, data) => {
-    dispatch({ type: ACTIONS.UPDATE, payload: { id, data } })
+  const updateTransaction = (id: string, data: TransactionInput): void => {
+    dispatch({ type: 'UPDATE', payload: { id, data } })
   }
 
-  const deleteTransaction = (id) => {
-    dispatch({ type: ACTIONS.DELETE, payload: id })
+  const deleteTransaction = (id: string): void => {
+    dispatch({ type: 'DELETE', payload: id })
   }
 
-  const totals = useMemo(() => {
+  const totals = useMemo<Totals>(() => {
     return transactions.reduce(
       (acc, t) => {
         const amount = Number(t.amount)
@@ -69,8 +76,8 @@ export function FinanceProvider({ children }) {
 
   const balance = useMemo(() => totals.income - totals.expense, [totals])
 
-  const monthlyData = useMemo(() => {
-    const months = {}
+  const monthlyData = useMemo<MonthlyTotals[]>(() => {
+    const months: Record<string, MonthlyTotals> = {}
     for (const t of transactions) {
       const key = t.date.slice(0, 7)
       if (!months[key]) {
@@ -87,7 +94,7 @@ export function FinanceProvider({ children }) {
   }, [transactions])
 
   const categoryTotals = useMemo(() => {
-    const cats = {}
+    const cats: Record<string, number> = {}
     for (const t of transactions) {
       if (t.type === 'expense') {
         cats[t.category] = (cats[t.category] || 0) + Number(t.amount)
@@ -96,7 +103,7 @@ export function FinanceProvider({ children }) {
     return cats
   }, [transactions])
 
-  const value = useMemo(
+  const value = useMemo<FinanceContextValue>(
     () => ({
       transactions,
       addTransaction,
@@ -116,7 +123,7 @@ export function FinanceProvider({ children }) {
   )
 }
 
-export const useFinance = () => {
+export const useFinance = (): FinanceContextValue => {
   const context = useContext(FinanceContext)
   if (!context) {
     throw new Error('useFinance must be used within FinanceProvider')

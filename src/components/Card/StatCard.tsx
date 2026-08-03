@@ -1,5 +1,13 @@
 import styled from 'styled-components'
+import type { ReactNode } from 'react'
 import Card from './Card'
+
+interface StatCardProps {
+  icon: ReactNode
+  label: string
+  value: string
+  bg?: string
+}
 
 const Row = styled.div`
   display: flex;
@@ -7,7 +15,7 @@ const Row = styled.div`
   gap: 16px;
 `
 
-const IconWrap = styled.div`
+const IconWrap = styled.div<{ $bg?: string }>`
   width: 52px;
   height: 52px;
   border-radius: 14px;
@@ -40,7 +48,7 @@ const Label = styled.div`
   letter-spacing: 0.5px;
 `
 
-export default function StatCard({ icon, label, value, bg }) {
+export default function StatCard({ icon, label, value, bg }: StatCardProps) {
   return (
     <Card>
       <Row>

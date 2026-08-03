@@ -6,7 +6,7 @@ import { ThemeProviderWrapper } from './context/ThemeContext'
 import { FinanceProvider } from './context/FinanceContext'
 import GlobalStyles from './styles/GlobalStyles'
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ThemeProviderWrapper>
       <FinanceProvider>

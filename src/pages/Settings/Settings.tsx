@@ -88,7 +88,7 @@ const CategoryItem = styled.div`
   border: 1px solid ${({ theme }) => theme.border};
 `
 
-const CatIcon = styled.div`
+const CatIcon = styled.div<{ $color: string }>`
   width: 36px;
   height: 36px;
   border-radius: 8px;
@@ -151,9 +151,24 @@ export default function Settings() {
   return (
     <Wrapper>
       <Card>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+          }}
+        >
           <div>
-            <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>
+            <div
+              style={{
+                fontSize: 12,
+                color: 'var(--muted)',
+                fontWeight: 500,
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px',
+                marginBottom: 4,
+              }}
+            >
               FinanControl
             </div>
             <PageTitle>Configurações</PageTitle>

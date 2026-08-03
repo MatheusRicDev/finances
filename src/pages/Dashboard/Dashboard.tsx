@@ -81,8 +81,7 @@ const EmptyState = styled.div`
 `
 
 export default function Dashboard() {
-  const { totals, balance, transactions, categoryTotals, monthlyData } =
-    useFinance()
+  const { totals, balance, transactions, categoryTotals } = useFinance()
 
   const currentMonth = new Date().toISOString().slice(0, 7)
   const monthTransactions = transactions.filter(
@@ -97,10 +96,6 @@ export default function Dashboard() {
 
   const topCategories = Object.entries(categoryTotals)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-
-  const lastTransactions = [...transactions]
-    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
     .slice(0, 5)
 
   return (
@@ -126,7 +121,7 @@ export default function Dashboard() {
         />
         <StatCard
           icon={<FaPiggyBank />}
-          label={`Saldo do Mês`}
+          label="Saldo do Mês"
           value={formatCurrency(monthIncome - monthExpense)}
           bg="linear-gradient(135deg, #f59e0b, #f97316)"
         />
@@ -136,22 +131,16 @@ export default function Dashboard() {
         <SummaryCard>
           <SummaryHeader>
             <SummaryTitle>Resumo do Mês</SummaryTitle>
-            <FaMoneyBillWave
-              style={{ fontSize: 20, opacity: 0.4 }}
-            />
+            <FaMoneyBillWave style={{ fontSize: 20, opacity: 0.4 }} />
           </SummaryHeader>
           <SummaryList>
             <SummaryItem>
               <SummaryLabel>Receitas</SummaryLabel>
-              <SummaryValue>
-                {formatCurrency(monthIncome)}
-              </SummaryValue>
+              <SummaryValue>{formatCurrency(monthIncome)}</SummaryValue>
             </SummaryItem>
             <SummaryItem>
               <SummaryLabel>Despesas</SummaryLabel>
-              <SummaryValue>
-                {formatCurrency(monthExpense)}
-              </SummaryValue>
+              <SummaryValue>{formatCurrency(monthExpense)}</SummaryValue>
             </SummaryItem>
             <SummaryItem>
               <SummaryLabel>Saldo</SummaryLabel>
@@ -182,9 +171,7 @@ export default function Dashboard() {
                     />
                     {cat}
                   </SummaryLabel>
-                  <SummaryValue>
-                    {formatCurrency(value)}
-                  </SummaryValue>
+                  <SummaryValue>{formatCurrency(value)}</SummaryValue>
                 </SummaryItem>
               ))}
             </SummaryList>
